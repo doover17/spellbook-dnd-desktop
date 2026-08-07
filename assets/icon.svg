@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    App icon — arcane seal. Master artwork; build/icon.png is rasterized from
+    this file (see assets/README.md for the command).
+
+    Palette is the ember colorway, same three tokens as the app and the other
+    ornaments: parchment field, maroon rule, brass ring.
+
+    Sized on Apple's icon grid: the tile is inset 100px in a 1024 canvas, so the
+    art occupies 824x824 and the transparent margin gives macOS its breathing
+    room. macOS does not mask icons, so the squircle carries its own corners.
+
+    Only three elements, deliberately. An earlier draft added a second inner
+    rule and four corner studs; both read as grit below 128px and turned the
+    16px rendering to mush, because concentric detail is exactly what
+    downsampling destroys. Border, ring, diamond — nothing else earns its place.
+  -->
+  <g stroke-linecap="round">
+    <!-- parchment tile + heavy outer rule. The border is the silhouette: at
+         16px this is most of what survives, so it is weighted to carry alone. -->
+    <rect x="100" y="100" width="824" height="824" rx="185"
+          fill="#EDE4D3" stroke="#58180D" stroke-width="36"/>
+
+    <!-- the seal ring, echoing the double ellipse of oval-seal-ember.svg -->
+    <circle cx="512" cy="512" r="268" fill="none" stroke="#8A6D1F" stroke-width="28"/>
+
+    <!-- centre diamond, from divider-ember.svg but filled so it holds its mass
+         at small sizes, and enlarged so it stays distinct from the ring -->
+    <path d="M512 330 L694 512 L512 694 L330 512 Z" fill="#58180D" stroke="none"/>
+  </g>
+</svg>

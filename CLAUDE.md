@@ -25,6 +25,10 @@ serves it as the site index.
 
 **Run it as a desktop app:** `npm install` once, then `npm start`.
 
+**The app icon** is drawn in `assets/icon.svg` and rasterized by hand to
+`build/icon.png` (committed). Editing the SVG does nothing until you re-run the
+Chromium command in `assets/README.md` — there is no build step wired to it.
+
 **Package it:** `npm run dist` builds an unsigned `.app` + dmg into `dist/`
 (arm64). Unsigned means Gatekeeper blocks the first launch — right-click → Open.
 

@@ -25,6 +25,7 @@
     ],
     "mac": {
       "category": "public.app-category.entertainment",
+      "icon": "build/icon.png",
       "target": [
         {"target": "dmg", "arch": ["arm64"]},
         {"target": "zip", "arch": ["arm64"]}

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spell Sheet Template v2 — Reading Layout</title>
+<style>
+/*
+  Spectral & Spectral SC (Production Type), SIL Open Font License 1.1.
+  Vendored in assets/fonts/ so the template keeps working over file://
+  with no network, like the rest of the app.
+*/
+@font-face{font-family:"Spectral";font-style:normal;font-weight:300;
+  src:url("assets/fonts/spectral-300.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:400;
+  src:url("assets/fonts/spectral-400.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:400;
+  src:url("assets/fonts/spectral-400i.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:700;
+  src:url("assets/fonts/spectral-700.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:700;
+  src:url("assets/fonts/spectral-700i.woff2") format("woff2")}
+@font-face{font-family:"Spectral SC";font-style:normal;font-weight:600;
+  src:url("assets/fonts/spectral-sc-600.woff2") format("woff2")}
+@font-face{font-family:"Spectral SC";font-style:normal;font-weight:700;
+  src:url("assets/fonts/spectral-sc-700.woff2") format("woff2")}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:#2F3439;
+  font:16px/1.55 "Spectral",Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+.deck{
+  /* no align-items: sheets stretch to equal height in a two-up grid */
+  display:flex;flex-wrap:wrap;gap:60px 44px;justify-content:center;
+  padding:70px 20px 80px;
+}
+
+/*
+  v2 is a reading sheet, not a centered display card: everything below
+  the title is flush left in a single column, the way a spell entry is
+  actually read at the table. The ornaments carry the theme — 9-sliced
+  frame, crest over the top edge, dividers between sections — while
+  the text block stays plain and scannable.
+
+  .sheet holds structure only. Every color lives in a [data-theme]
+  block below, so adding a theme is one CSS block plus one THEMES
+  entry — the renderer never learns theme names.
+*/
+.sheet{
+  position:relative;
+  isolation:isolate;   /* own stacking context; no z-index leaks in or out */
+  display:flex;flex-direction:column;
+  width:min(560px,100%);
+  color:var(--text);
+  /* the background fills the whole border box and the frame paints on
+     top of it — an inset pseudo-element can't be used here, because a
+     negative z-index would escape this stacking context and an
+     in-context one would cover the border-image */
+  background:var(--bg);
+  border-radius:16px;
+  border:44px solid transparent;
+  border-image:var(--frame) 100 / 44px stretch;
+  padding:14px 4px 8px;
+}
+.sheet[data-theme="arcane"]{
+  --bg:#16191E;
+  --text:#CFD6DC;        /* 12.0:1 on --bg */
+  --label:#FFFFFF;       /* bold run-in labels */
+  --muted:#8D979F;       /* 5.9:1 on --bg */
+  --mark:#E0B354;        /* highlighted keywords — 9.0:1 on --bg */
+  --frame:url("assets/borders/frame-arcane.svg");
+}
+.sheet[data-theme="ember"]{
+  --bg:#EDE4D3;
+  --text:#1E1A16;        /* 13.7:1 on --bg */
+  --label:#58180D;       /* 10.7:1 on --bg */
+  --muted:#5C5145;       /* 6.1:1 on --bg */
+  --mark:#6B5410;        /* darkened brass — 5.7:1 on --bg */
+  --frame:url("assets/borders/frame-ember.svg");
+}
+
+.crest{
+  /* baseline stroke lands on the frame's outer line so the two merge
+     instead of doubling (calibrated against the render) */
+  position:absolute;top:-27px;left:50%;transform:translateX(-50%);
+  width:min(300px,80%);
+}
+
+/* ---------- title ---------- */
+.masthead{text-align:center;margin:0 0 2px}
+.title{
+  margin:0;
+  font-family:"Spectral SC",Georgia,serif;
+  font-size:26px;font-weight:700;letter-spacing:.06em;
+  color:var(--label);
+}
+.school{
+  margin:2px 0 0;font-style:italic;font-size:14px;color:var(--muted);
+}
+
+.divider{display:block;width:min(300px,86%);margin:12px auto}
+
+/* ---------- run-in property list (the reference's core layout) ---------- */
+.props{margin:6px 0 0;padding:0}
+.props .prop{margin:0 0 11px}
+.props dt{
+  display:inline;
+  font-family:"Spectral SC",Georgia,serif;font-weight:700;
+  letter-spacing:.04em;color:var(--label);
+}
+.props dt::after{content:":"}
+.props dd{display:inline;margin:0 0 0 .4em;color:var(--text)}
+
+/* ---------- description ---------- */
+/* grows so the trailing divider and meta block anchor to the foot of
+   the sheet when a short spell sits beside a long one */
+.desc{flex:1;margin:2px 0 0}
+.desc p{margin:0 0 13px;line-height:1.62}
+.desc p:last-child{margin-bottom:0}
+.desc mark{
+  background:none;color:var(--mark);font-weight:700;
+}
+.upcast em{
+  font-style:italic;font-weight:700;color:var(--label);
+}
+
+/* ---------- footer meta ---------- */
+.meta{margin:0}
+.meta .prop{margin:0 0 10px}
+.meta dd{color:var(--muted)}
+
+@media(max-width:520px){
+  .sheet{border-width:30px;border-image-width:30px}
+  .crest{top:-19px}
+}
+@media(max-width:380px){
+  .sheet{border-width:24px;border-image-width:24px}
+  .crest{top:-15px}
+  .title{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<main class="deck"></main>
+
+<template id="spell-sheet-tpl">
+  <article class="sheet">
+    <img class="crest" alt="">
+    <header class="masthead">
+      <h2 class="title"></h2>
+      <p class="school"></p>
+    </header>
+    <img class="divider" alt="">
+    <dl class="props" data-slot="props"></dl>
+    <img class="divider" alt="">
+    <div class="desc" data-slot="desc"></div>
+    <img class="divider" alt="">
+    <dl class="props meta" data-slot="meta"></dl>
+  </article>
+</template>
+
+<script>
+"use strict";
+
+// Per-theme ornament files (single-hue SVGs are baked per colorway
+// because CSS masks are CORS-blocked over file://). A new theme needs
+// an entry here and a [data-theme] block in the CSS — nothing else.
+const THEMES = {
+  arcane: {
+    crest: "assets/borders/crest-top.svg",
+    divider: "assets/borders/divider.svg",
+  },
+  ember: {
+    crest: "assets/borders/crest-top-ember.svg",
+    divider: "assets/borders/divider-ember.svg",
+  },
+};
+
+// The upcast heading is wording, not spell content, so it follows the
+// record's ruleset rather than being stored on every spell.
+const UPCAST_TITLES = {
+  "2014": "At Higher Levels.",
+  "2024": "Using a Higher-Level Spell Slot.",
+};
+
+/*
+  Canonical spell records: mechanics as data, never as display strings.
+  Nothing here is derived — the level ordinal, the school line, the
+  component letters and the upcast heading are all computed at render
+  time, so a record can't drift out of sync with its own display text.
+
+  Character state stays out: `addSpellcastingModifier` renders "+ mod",
+  leaving whatever binds a character to the sheet to resolve it.
+
+  Because the mechanics are structured, the set is queryable:
+    SPELLS.filter(s => s.save && s.save.ability === "DEX")
+    SPELLS.filter(s => s.components.somatic)
+    SPELLS.filter(s => s.level === 1 && s.source.ruleset === "2014")
+*/
+const SPELLS = [
+  {
+    theme: "arcane",
+    name: "Burning Hands",
+    level: 1,
+    school: "Evocation",
+    source: { ruleset: "2024", book: "PHB" },
+    casting: { amount: 1, unit: "action" },
+    range: { type: "self", area: { size: 15, unit: "ft.", shape: "Cone" } },
+    components: { verbal: true, somatic: true, material: false },
+    duration: { type: "instantaneous" },
+    save: { ability: "DEX" },
+    attack: null,
+    effect: {
+      type: "damage",
+      damageType: "Fire",
+      dice: "3d6",
+      addSpellcastingModifier: false,
+    },
+    desc: [
+      "A thin sheet of flames shoots forth from you. Each creature in a " +
+      "15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire " +
+      "damage on a failed save or half as much damage on a successful one.",
+      "Flammable objects in the Cone that aren't being worn or carried " +
+      "start burning.",
+    ],
+    highlight: ["cone", "burning"],
+    upcast: "The damage increases by 1d6 for each spell slot level above 1.",
+    tags: ["Damage"],
+    classes: [
+      "Sorcerer", "Wizard", "Cleric - Light Domain",
+      "Druid - Circle of Wildfire", "Warlock - Fiend Patron",
+    ],
+  },
+  {
+    theme: "ember",
+    name: "Cure Wounds",
+    level: 1,
+    school: "Evocation",
+    source: { ruleset: "2014", book: "PHB" },
+    casting: { amount: 1, unit: "action" },
+    range: { type: "touch" },
+    components: { verbal: true, somatic: true, material: false },
+    duration: { type: "instantaneous" },
+    save: null,
+    attack: null,
+    effect: {
+      type: "healing",
+      dice: "1d8",
+      addSpellcastingModifier: true,
+    },
+    desc: [
+      "A creature you touch regains a number of hit points equal to 1d8 + " +
+      "your spellcasting ability modifier. This spell has no effect on " +
+      "undead or constructs.",
+    ],
+    highlight: ["undead", "constructs"],
+    upcast: "The healing increases by 1d8 for each slot level above 1st.",
+    tags: ["Healing"],
+    classes: [
+      "Bard", "Cleric", "Druid", "Paladin", "Ranger",
+      "Artificer - Alchemist",
+    ],
+  },
+];
+
+/* ---------- derivations ---------- */
+
+// Same ordinal idiom the app uses in index.html
+function ordinalLevel(level) {
+  if (level === 0) return "Cantrip";
+  return level + (["st", "nd", "rd"][level - 1] || "th");
+}
+
+// 1 -> "1st-level evocation";  0 -> "Evocation cantrip"
+function schoolLine(spell) {
+  if (spell.level === 0) return spell.school + " cantrip";
+  return ordinalLevel(spell.level) + "-level " + spell.school.toLowerCase();
+}
+
+function plural(amount, unit) {
+  return amount + " " + unit + (amount === 1 ? "" : "s");
+}
+
+function formatCastingTime(casting) {
+  return plural(casting.amount, casting.unit);
+}
+
+function formatRange(range) {
+  const area = range.area
+    ? " (" + range.area.size + " " + range.area.unit + " " + range.area.shape + ")"
+    : "";
+  if (range.type === "self") return "Self" + area;
+  if (range.type === "touch") return "Touch" + area;
+  if (range.type === "ranged") return range.distance + " " + range.unit + area;
+  return range.type.charAt(0).toUpperCase() + range.type.slice(1) + area;
+}
+
+function formatComponents(components) {
+  const letters = [];
+  if (components.verbal) letters.push("V");
+  if (components.somatic) letters.push("S");
+  if (components.material) letters.push("M");
+  const text = letters.join(", ");
+  // a material component may carry its own descriptive text
+  return typeof components.material === "string"
+    ? text + " (" + components.material + ")"
+    : text;
+}
+
+function formatDuration(duration) {
+  if (duration.type === "instantaneous") return "Instantaneous";
+  if (duration.type === "timed") {
+    const span = plural(duration.amount, duration.unit);
+    return duration.concentration ? "Concentration, up to " + span : span;
+  }
+  return duration.type.charAt(0).toUpperCase() + duration.type.slice(1);
+}
+
+function formatAttackSave(spell) {
+  if (spell.save) return spell.save.ability + " save";
+  if (spell.attack) {
+    return spell.attack.type.charAt(0).toUpperCase() +
+      spell.attack.type.slice(1) + " attack";
+  }
+  return "—";
+}
+
+// { dice:"1d8", addSpellcastingModifier:true, type:"healing" } -> "1d8 + mod Healing"
+function formatEffect(effect) {
+  if (!effect) return "—";
+  const dice = effect.dice + (effect.addSpellcastingModifier ? " + mod" : "");
+  const kind = effect.damageType ||
+    (effect.type ? effect.type.charAt(0).toUpperCase() + effect.type.slice(1) : "");
+  return kind ? dice + " " + kind : dice;
+}
+
+// Display order follows the reference layout
+function propRows(spell) {
+  return [
+    ["Level", ordinalLevel(spell.level)],
+    ["Casting Time", formatCastingTime(spell.casting)],
+    ["Range/Area", formatRange(spell.range)],
+    ["Components", formatComponents(spell.components)],
+    ["Duration", formatDuration(spell.duration)],
+    ["School", spell.school],
+    ["Attack/Save", formatAttackSave(spell)],
+    ["Damage/Effect", formatEffect(spell.effect)],
+  ];
+}
+
+function metaRows(spell) {
+  return [
+    ["Spell Tags", spell.tags.join(", ")],
+    ["Available For", spell.classes.join(", ")],
+  ];
+}
+
+/* ---------- rendering ---------- */
+
+// Wrap each keyword occurrence in <mark>, building text nodes rather
+// than HTML so spell text can never inject markup. Matching is
+// case-insensitive; the description's own casing is what gets shown.
+function withHighlights(text, keywords) {
+  const frag = document.createDocumentFragment();
+  if (!keywords || !keywords.length) {
+    frag.append(text);
+    return frag;
+  }
+  const pattern = new RegExp(
+    "\\b(" + keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b",
+    "gi"
+  );
+  let last = 0;
+  for (const m of text.matchAll(pattern)) {
+    if (m.index > last) frag.append(text.slice(last, m.index));
+    const mark = document.createElement("mark");
+    mark.textContent = m[0];
+    frag.append(mark);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) frag.append(text.slice(last));
+  return frag;
+}
+
+function propRow(label, value) {
+  const row = document.createElement("div");
+  row.className = "prop";
+  const dt = document.createElement("dt");
+  dt.textContent = label;
+  const dd = document.createElement("dd");
+  dd.textContent = value;
+  row.append(dt, dd);
+  return row;
+}
+
+function renderSheet(spell) {
+  const assets = THEMES[spell.theme];
+  // fail loudly: a silent fallback would render a corrupt record as a
+  // plausible-looking sheet in the wrong colorway
+  if (!assets) throw new Error("Unknown spell theme: " + spell.theme);
+
+  const tpl = document.getElementById("spell-sheet-tpl");
+  const sheet = tpl.content.firstElementChild.cloneNode(true);
+  const $ = (sel) => sheet.querySelector(sel);
+
+  sheet.dataset.theme = spell.theme;
+  $(".crest").src = assets.crest;
+  for (const div of sheet.querySelectorAll(".divider")) div.src = assets.divider;
+
+  $(".title").textContent = spell.name;
+  $(".school").textContent = schoolLine(spell);
+
+  const props = $('[data-slot="props"]');
+  for (const [label, value] of propRows(spell)) {
+    props.append(propRow(label, value));
+  }
+
+  const desc = $('[data-slot="desc"]');
+  for (const para of spell.desc) {
+    const p = document.createElement("p");
+    p.append(withHighlights(para, spell.highlight));
+    desc.append(p);
+  }
+  if (spell.upcast) {
+    const p = document.createElement("p");
+    p.className = "upcast";
+    const em = document.createElement("em");
+    em.textContent = UPCAST_TITLES[spell.source.ruleset];
+    p.append(em, " " + spell.upcast);
+    desc.append(p);
+  }
+
+  const meta = $('[data-slot="meta"]');
+  for (const [label, value] of metaRows(spell)) {
+    meta.append(propRow(label, value));
+  }
+
+  return sheet;
+}
+
+const deck = document.querySelector(".deck");
+for (const spell of SPELLS) deck.append(renderSheet(spell));
+</script>
+</body>
+</html>

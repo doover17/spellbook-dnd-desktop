@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#58180D">
+<title>Spellbook</title>
+<style>
+/*
+  Spectral & Spectral SC (Production Type), SIL Open Font License 1.1.
+  Vendored in assets/fonts/ so the app keeps working offline over file://.
+  Spectral SC supplies real small caps for labels — rules that use it must
+  not also set text-transform:uppercase.
+*/
+@font-face{font-family:"Spectral";font-style:normal;font-weight:300;
+  src:url("assets/fonts/spectral-300.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:400;
+  src:url("assets/fonts/spectral-400.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:400;
+  src:url("assets/fonts/spectral-400i.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:700;
+  src:url("assets/fonts/spectral-700.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:700;
+  src:url("assets/fonts/spectral-700i.woff2") format("woff2")}
+@font-face{font-family:"Spectral SC";font-style:normal;font-weight:600;
+  src:url("assets/fonts/spectral-sc-600.woff2") format("woff2")}
+@font-face{font-family:"Spectral SC";font-style:normal;font-weight:700;
+  src:url("assets/fonts/spectral-sc-700.woff2") format("woff2")}
+
+:root{
+  --parchment:#EDE4D3;
+  --panel:#E4D8C0;
+  --ink:#1E1A16;
+  --ink-soft:#5C5145;
+  --maroon:#58180D;
+  --brass:#8A6D1F;
+  --rule:#C6B694;
+  --spent:#A89877;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--parchment);
+  color:var(--ink);
+  font:16px/1.55 "Spectral",Georgia,serif;
+  padding-bottom:130px;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* ---------- utility type ---------- */
+.eyebrow{
+  font-family:"Spectral SC",Georgia,serif;
+  font-size:11px;font-weight:700;letter-spacing:.1em;
+  color:var(--ink-soft);
+}
+
+/* ---------- header ---------- */
+header{
+  background:var(--maroon);color:#F3E9D6;
+  padding:14px 0 12px;
+  border-bottom:3px double #C0A46A;
+}
+.charline{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#charname{
+  font-family:"Spectral",Georgia,serif;
+  font-size:22px;font-weight:700;letter-spacing:.01em;
+  background:none;border:none;color:#F3E9D6;padding:0;width:100%;
+  font-style:italic;
+}
+#charname:focus{outline:2px solid #C0A46A;outline-offset:3px}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stat{
+  flex:1;background:rgba(0,0,0,.22);border:1px solid rgba(240,230,205,.28);
+  border-radius:2px;padding:6px 4px;text-align:center;
+}
+.stat input{
+  width:100%;background:none;border:none;color:#F7EFDC;text-align:center;
+  font:700 21px/1.1 "Spectral",Georgia,serif;padding:0;
+}
+.stat input:focus{outline:none;color:#fff}
+.stat .eyebrow{color:#D9C69B;display:block;margin-top:3px;font-size:9px}
+
+/* ---------- slots ---------- */
+.slots{background:var(--panel);border-bottom:1px solid var(--rule);padding:10px 0 12px}
+.slotrow{display:flex;align-items:center;gap:10px;margin-top:7px}
+.slotrow .lvl{
+  font-family:"Spectral SC",Georgia,serif;font-size:12px;font-weight:700;
+  color:var(--ink-soft);width:26px;flex:none;letter-spacing:.04em;
+}
+.boxes{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.box{
+  width:26px;height:26px;flex:none;cursor:pointer;
+  border:1.5px solid var(--ink);border-radius:2px;background:transparent;
+  position:relative;padding:0;
+}
+.box.spent{background:var(--spent);border-color:var(--spent)}
+.box.spent::after,.box.spent::before{
+  content:"";position:absolute;left:4px;right:4px;top:11px;height:1.5px;background:var(--ink);
+}
+.box.spent::after{transform:rotate(45deg)}
+.box.spent::before{transform:rotate(-45deg)}
+.box:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
+.slotadj{
+  background:none;border:1px solid var(--rule);color:var(--ink-soft);border-radius:2px;
+  width:24px;height:24px;font-size:15px;line-height:1;cursor:pointer;flex:none;
+}
+.restrow{display:flex;justify-content:space-between;align-items:center;margin-top:11px;gap:10px}
+.btn{
+  font-family:"Spectral SC",Georgia,serif;font-size:12px;font-weight:700;
+  letter-spacing:.07em;cursor:pointer;
+  background:none;border:1px solid var(--maroon);color:var(--maroon);
+  padding:7px 12px;border-radius:2px;
+}
+.btn.solid{background:var(--maroon);color:#F3E9D6}
+.btn:active{transform:translateY(1px)}
+
+/* ---------- concentration ---------- */
+#conc{display:none;background:#7A2E12;color:#F7E9CF;padding:8px 0}
+#conc.on{display:block}
+#conc .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#conc .what{font-style:italic;font-size:15px}
+#conc button{background:none;border:1px solid rgba(247,233,207,.6);color:#F7E9CF;
+  border-radius:2px;padding:4px 9px;font-size:11px;cursor:pointer;letter-spacing:.08em;
+  font-family:"Spectral SC",Georgia,serif;font-weight:700}
+
+/* ---------- spell list ---------- */
+h2.level{
+  font-family:"Spectral SC",Georgia,serif;
+  color:var(--maroon);font-size:17px;letter-spacing:.1em;
+  margin:26px 0 0;padding-bottom:5px;border-bottom:2px solid var(--maroon);
+  display:flex;justify-content:space-between;align-items:flex-end;
+}
+h2.level .count{font-size:12px;letter-spacing:.06em;color:var(--ink-soft);font-family:"Spectral SC",Georgia,serif}
+.spell{border-bottom:1px solid var(--rule)}
+.spellhead{display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}
+.spellhead:focus-visible{outline:2px solid var(--maroon);outline-offset:-2px}
+.nameblock{flex:1;min-width:0}
+.sname{
+  font-family:"Spectral SC",Georgia,serif;
+  font-size:19px;font-weight:700;line-height:1.2;letter-spacing:.02em;
+}
+.meta{font-size:12.5px;color:var(--ink-soft);margin-top:2px;
+  font-family:"Spectral",Georgia,serif;letter-spacing:.01em}
+.tag{color:var(--brass);font-weight:700}
+.chips{display:flex;gap:6px;flex:none}
+.chip{
+  border:1.5px solid var(--maroon);color:var(--maroon);background:transparent;
+  border-radius:2px;padding:7px 9px;cursor:pointer;min-width:52px;text-align:center;
+  font:700 14px/1 "Spectral",Georgia,serif;
+}
+.chip:active{background:var(--maroon);color:var(--parchment)}
+.chip.dc{border-style:dashed;cursor:default}
+.chip.dc:active{background:none;color:var(--maroon)}
+.body{display:none;padding:0 0 16px}
+.spell.open .body{display:block}
+.body p{margin:0 0 10px;font-size:15.5px}
+/* expanded detail — the reading layout from spell-card-v2.html:
+   run-in "Label: value" rows, a divider between sections, and the
+   upcast note as a bold-italic run rather than a bordered box */
+.body .props{margin:2px 0 0;padding:0}
+.body .prop{margin:0 0 8px}
+.body .props dt{
+  display:inline;font-family:"Spectral SC",Georgia,serif;font-weight:700;
+  letter-spacing:.04em;color:var(--maroon);
+}
+.body .props dt::after{content:":"}
+.body .props dd{display:inline;margin:0 0 0 .4em;color:var(--ink)}
+.body .divider{display:block;width:min(260px,78%);margin:13px auto}
+.upcast em{font-style:italic;font-weight:700;color:var(--maroon)}
+.rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mini{font-size:10px;padding:5px 9px}
+
+/* ---------- empty ---------- */
+.empty{padding:16px 0;color:var(--ink-soft);font-style:italic;font-size:15px}
+
+/* ---------- roll readout (signature) ---------- */
+#readout{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:var(--panel);border-top:3px double var(--maroon);
+  padding:10px 0 max(10px,env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .18s ease;
+}
+#readout.up{transform:translateY(0)}
+#readout .wrap{display:flex;align-items:center;gap:14px}
+.rtotal{
+  font:300 42px/1 "Spectral",Georgia,serif;
+  color:var(--maroon);flex:none;min-width:62px;text-align:center;
+}
+.rtotal.crit{color:#1E6B2E}
+.rtotal.fumble{color:var(--ink-soft)}
+.rdetail{flex:1;min-width:0}
+.rwhat{font-family:"Spectral",Georgia,serif;font-size:16px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmath{font-size:12.5px;color:var(--ink-soft);font-family:ui-monospace,Menlo,monospace;margin-top:2px}
+#readout .close{background:none;border:none;color:var(--ink-soft);font-size:24px;
+  cursor:pointer;flex:none;line-height:1;padding:4px 8px}
+
+/* ---------- editor ---------- */
+#sheet{
+  position:fixed;inset:0;z-index:60;background:rgba(30,26,22,.55);
+  display:none;align-items:flex-end;justify-content:center;
+}
+#sheet.on{display:flex}
+.card{
+  background:var(--parchment);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+  border-top:4px double var(--maroon);padding:18px 16px max(18px,env(safe-area-inset-bottom));
+}
+.card h3{font-family:"Spectral",Georgia,serif;color:var(--maroon);margin:0 0 14px;font-size:19px}
+label{display:block;margin:0 0 11px}
+label .eyebrow{display:block;margin-bottom:3px}
+input[type=text],textarea,select{
+  width:100%;background:#F6EFE0;border:1px solid var(--rule);border-radius:2px;
+  padding:8px;font:15px/1.4 "Spectral",Georgia,serif;color:var(--ink);
+}
+textarea{min-height:78px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brass);outline-offset:-1px}
+.grid2{display:flex;gap:10px}
+.grid2>label{flex:1}
+.cardbtns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--ink-soft);margin:-6px 0 12px;font-style:italic}
+
+/* ---------- open5e lookup ---------- */
+.lookup{border:1px solid var(--rule);background:rgba(138,109,31,.06);padding:10px;margin:0 0 14px}
+.lookuprow{display:flex;gap:8px}
+.lookuprow input{flex:1}
+#o5e_status{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin:8px 0 0;display:none}
+#o5e_status.on{display:block}
+#o5e_hits{list-style:none;margin:8px 0 0;padding:0;max-height:190px;overflow-y:auto}
+#o5e_hits:empty{display:none}
+#o5e_hits li{border-top:1px solid var(--rule)}
+#o5e_hits button{
+  width:100%;text-align:left;background:none;border:none;cursor:pointer;
+  padding:8px 2px;color:var(--ink);font:15px/1.3 "Spectral",Georgia,serif;
+}
+#o5e_hits button:hover,#o5e_hits button:focus-visible{background:rgba(88,24,13,.08);outline:none}
+#o5e_hits .sub{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;
+  font-family:"Spectral",Georgia,serif;letter-spacing:.01em}
+.source{font-size:12px;color:var(--ink-soft);font-family:"Spectral",Georgia,serif;
+  letter-spacing:.01em;margin:10px 0 0;font-style:italic}
+@media(min-width:700px){
+  .rtotal{font-size:52px;min-width:80px}
+  .box{width:29px;height:29px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="charline">
+      <input id="charname" value="Wizard" aria-label="Character name" spellcheck="false">
+    </div>
+    <div class="stats">
+      <div class="stat"><input id="mod" value="+5" aria-label="Spellcasting modifier"><span class="eyebrow">Modifier</span></div>
+      <div class="stat"><input id="atk" value="+11" aria-label="Spell attack bonus"><span class="eyebrow">Spell Attack</span></div>
+      <div class="stat"><input id="dc" value="17" aria-label="Spell save DC"><span class="eyebrow">Save DC</span></div>
+    </div>
+  </div>
+</header>
+
+<div id="conc"><div class="wrap">
+  <span class="what">Concentrating: <b id="concname"></b></span>
+  <button id="concdrop">Drop</button>
+</div></div>
+
+<div class="slots"><div class="wrap">
+  <span class="eyebrow">Spell Slots</span>
+  <div id="slotbox"></div>
+  <div class="restrow">
+    <button class="btn" id="longrest">Long rest</button>
+    <button class="btn" id="addspell">+ Add spell</button>
+  </div>
+</div></div>
+
+<main class="wrap" id="list"></main>
+
+<div id="readout" role="status" aria-live="polite"><div class="wrap">
+  <div class="rtotal" id="rtotal">—</div>
+  <div class="rdetail">
+    <div class="rwhat" id="rwhat"></div>
+    <div class="rmath" id="rmath"></div>
+  </div>
+  <button class="close" id="rclose" aria-label="Dismiss roll">&times;</button>
+</div></div>
+
+<div id="sheet"><div class="card">
+  <h3 id="cardtitle">Add spell</h3>
+  <div class="lookup">
+    <span class="eyebrow">Look up on Open5e</span>
+    <div class="lookuprow" style="margin-top:4px">
+      <input type="text" id="o5e_q" placeholder="Start typing… fireball" autocomplete="off" aria-label="Search Open5e for a spell">
+    </div>
+    <p id="o5e_status" role="status" aria-live="polite"></p>
+    <ul id="o5e_hits"></ul>
+  </div>
+  <label><span class="eyebrow">Name</span><input type="text" id="f_name"></label>
+  <div class="grid2">
+    <label><span class="eyebrow">Level</span>
+      <select id="f_level">
+        <option value="0">Cantrip</option><option value="1">1st</option><option value="2">2nd</option>
+        <option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option>
+        <option value="6">6th</option><option value="7">7th</option><option value="8">8th</option>
+        <option value="9">9th</option>
+      </select></label>
+    <label><span class="eyebrow">School</span><input type="text" id="f_school" placeholder="Evocation"></label>
+  </div>
+  <div class="grid2">
+    <label><span class="eyebrow">Cast time</span><input type="text" id="f_time" placeholder="1 action"></label>
+    <label><span class="eyebrow">Range</span><input type="text" id="f_range" placeholder="120 ft."></label>
+  </div>
+  <div class="grid2">
+    <label><span class="eyebrow">Duration</span><input type="text" id="f_dur" placeholder="Instantaneous"></label>
+    <label><span class="eyebrow">Components</span><input type="text" id="f_comp" placeholder="V, S"></label>
+  </div>
+  <div class="grid2">
+    <label><span class="eyebrow">Damage dice</span><input type="text" id="f_dmg" placeholder="2d10"></label>
+    <label><span class="eyebrow">Save</span><input type="text" id="f_save" placeholder="DEX or blank"></label>
+  </div>
+  <p class="hint">Leave damage blank for utility spells. Fill Save only if the target rolls one; leave it blank for attack-roll spells.</p>
+  <label><span class="eyebrow">Attack roll?</span>
+    <select id="f_atk"><option value="no">No</option><option value="yes">Yes</option></select></label>
+  <label><span class="eyebrow">Concentration?</span>
+    <select id="f_conc"><option value="no">No</option><option value="yes">Yes</option></select></label>
+  <label><span class="eyebrow">Description</span><textarea id="f_desc"></textarea></label>
+  <label><span class="eyebrow">At higher levels</span><textarea id="f_up" placeholder="What changes when you upcast it"></textarea></label>
+  <div class="cardbtns">
+    <button class="btn solid" id="f_save_btn">Save spell</button>
+    <button class="btn" id="f_cancel">Cancel</button>
+    <button class="btn" id="f_delete" style="margin-left:auto;border-color:var(--ink-soft);color:var(--ink-soft)">Delete</button>
+  </div>
+</div></div>
+
+<script src="open5e.js"></script>
+<script>
+const LEVELS=["Cantrip","1st Level","2nd Level","3rd Level","4th Level","5th Level","6th Level","7th Level","8th Level","9th Level"];
+const KEY="spellbook.v1";
+
+const seed={
+  name:"Wizard", mod:"+5", atk:"+11", dc:"17",
+  slotMax:[0,4,3,3,1,0,0,0,0,0],
+  slotUsed:[0,0,0,0,0,0,0,0,0,0],
+  conc:null,
+  spells:[
+    {id:1,name:"Fire Bolt",level:0,school:"Evocation",time:"1 action",range:"120 ft.",dur:"Instantaneous",comp:"V, S",dmg:"2d10",save:"",atk:"yes",conc:"no",
+     desc:"Hurl a mote of fire at one creature or object in range. Make a ranged spell attack; on a hit the target takes fire damage. Flammable objects that nobody is holding or wearing catch fire.",
+     up:"The dice scale with your character level, not with a spell slot: 1d10 at levels 1-4, 2d10 at 5-10, 3d10 at 11-16, 4d10 at 17+."},
+    {id:2,name:"Mage Hand",level:0,school:"Conjuration",time:"1 action",range:"30 ft.",dur:"1 minute",comp:"V, S",dmg:"",save:"",atk:"no",conc:"no",
+     desc:"A spectral hand appears at a point you choose in range. As an action you can move it up to 30 ft. and have it manipulate objects, open unlocked doors and containers, stow or retrieve items, or pour out a container. It cannot attack, activate magic items, or carry more than 10 lb.",
+     up:"No upcast effect. Your Telekinetic feat lets you cast it without components and move it as a bonus action."},
+    {id:3,name:"Mind Sliver",level:0,school:"Enchantment",time:"1 action",range:"60 ft.",dur:"Instantaneous",comp:"V",dmg:"2d6",save:"INT",atk:"no",conc:"no",
+     desc:"One creature you can see must make an Intelligence save. On a failure it takes psychic damage and must subtract 1d4 from the next saving throw it makes before the end of your next turn.",
+     up:"Scales with character level: 1d6 at 1-4, 2d6 at 5-10, 3d6 at 11-16, 4d6 at 17+."},
+    {id:4,name:"Minor Illusion",level:0,school:"Illusion",time:"1 action",range:"30 ft.",dur:"1 minute",comp:"S, M",dmg:"",save:"",atk:"no",conc:"no",
+     desc:"Create either a sound or an image of an object, no larger than a 5-foot cube, within range. The illusion ends if you dismiss it or cast the spell again. A creature that studies it can make an Investigation check against your save DC to see through it; the illusion is intangible either way.",
+     up:"No upcast effect."},
+    {id:5,name:"Mold Earth",level:0,school:"Transmutation",time:"1 action",range:"30 ft.",dur:"Instantaneous or 1 hour",comp:"S",dmg:"",save:"",atk:"no",conc:"no",
+     desc:"Choose a portion of dirt or stone you can see within range. You can excavate and move a 5-foot cube of loose earth, change its color or texture to shape words or images, or turn a 5-foot square of ground into difficult terrain (or reverse that). Instantaneous for the excavation, one hour for the other two.",
+     up:"No upcast effect."}
+  ]
+};
+
+let st=load();
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw)return JSON.parse(raw);}catch(e){}
+  return JSON.parse(JSON.stringify(seed));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+
+const $=id=>document.getElementById(id);
+
+/* ---------- header fields ---------- */
+function bindField(id,key){
+  const el=$(id);
+  el.value=st[key];
+  el.addEventListener("input",()=>{st[key]=el.value;save();render();});
+}
+$("charname").value=st.name;
+$("charname").addEventListener("input",()=>{st.name=$("charname").value;save();});
+bindField("mod","mod");bindField("atk","atk");bindField("dc","dc");
+
+/* ---------- slots ---------- */
+function renderSlots(){
+  const box=$("slotbox");box.innerHTML="";
+  for(let l=1;l<=9;l++){
+    if(st.slotMax[l]===0&&l>4)continue;
+    const row=document.createElement("div");row.className="slotrow";
+    row.innerHTML=`<span class="lvl">${ordinalLevel(l)}</span>`;
+    const boxes=document.createElement("div");boxes.className="boxes";
+    for(let i=0;i<st.slotMax[l];i++){
+      const b=document.createElement("button");
+      b.className="box"+(i<st.slotUsed[l]?" spent":"");
+      b.setAttribute("aria-label",`Level ${l} slot ${i+1}`);
+      b.onclick=()=>{st.slotUsed[l]=(i<st.slotUsed[l])?i:i+1;save();renderSlots();};
+      boxes.appendChild(b);
+    }
+    if(st.slotMax[l]===0)boxes.innerHTML='<span style="font-size:13px;color:var(--ink-soft);font-style:italic">none</span>';
+    row.appendChild(boxes);
+    const minus=document.createElement("button");minus.className="slotadj";minus.textContent="−";
+    minus.setAttribute("aria-label",`Remove a level ${l} slot`);
+    minus.onclick=()=>{if(st.slotMax[l]>0)st.slotMax[l]--;st.slotUsed[l]=Math.min(st.slotUsed[l],st.slotMax[l]);save();renderSlots();};
+    const plus=document.createElement("button");plus.className="slotadj";plus.textContent="+";
+    plus.setAttribute("aria-label",`Add a level ${l} slot`);
+    plus.onclick=()=>{if(st.slotMax[l]<9)st.slotMax[l]++;save();renderSlots();};
+    row.appendChild(minus);row.appendChild(plus);
+    box.appendChild(row);
+  }
+}
+$("longrest").onclick=()=>{st.slotUsed=[0,0,0,0,0,0,0,0,0,0];st.conc=null;save();renderSlots();renderConc();};
+
+/* ---------- concentration ---------- */
+function renderConc(){
+  const c=$("conc");
+  if(st.conc){c.classList.add("on");$("concname").textContent=st.conc;}
+  else c.classList.remove("on");
+}
+$("concdrop").onclick=()=>{st.conc=null;save();renderConc();};
+
+/* ---------- dice ---------- */
+function d(n){return Math.floor(Math.random()*n)+1;}
+function rollFormula(f){
+  const parts=[];let total=0;
+  const m=String(f).replace(/\s/g,"").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+  if(!m)return null;
+  const count=+m[1],sides=+m[2],flat=m[3]?+m[3]:0;
+  for(let i=0;i<count;i++){const r=d(sides);parts.push(r);total+=r;}
+  total+=flat;
+  return{total,parts,sides,flat,count};
+}
+function showRoll(what,total,math,kind){
+  $("rtotal").textContent=total;
+  $("rtotal").className="rtotal"+(kind?" "+kind:"");
+  $("rwhat").textContent=what;
+  $("rmath").textContent=math;
+  $("readout").classList.add("up");
+}
+$("rclose").onclick=()=>$("readout").classList.remove("up");
+
+function toNum(v){const n=parseInt(String(v).replace(/[^\d-]/g,""),10);return isNaN(n)?0:n;}
+
+function rollAttack(sp){
+  const die=d(20),bonus=toNum(st.atk);
+  const kind=die===20?"crit":(die===1?"fumble":"");
+  showRoll(sp.name+" — attack",die+bonus,`d20 [${die}] ${bonus>=0?"+":""}${bonus}`+(die===20?"  ·  CRIT":die===1?"  ·  nat 1":""),kind);
+}
+function rollDamage(sp,crit){
+  const r=rollFormula(sp.dmg);
+  if(!r){showRoll(sp.name,"—","No damage formula set","");return;}
+  let parts=r.parts.slice(),total=r.total;
+  if(crit){for(let i=0;i<r.count;i++){const x=d(r.sides);parts.push(x);total+=x;}}
+  showRoll(sp.name+(crit?" — crit damage":" — damage"),total,
+    `${parts.length}d${r.sides} [${parts.join(", ")}]`+(r.flat?` ${r.flat>0?"+":""}${r.flat}`:""),"");
+}
+
+/* ---------- list ---------- */
+function render(){
+  const list=$("list");list.innerHTML="";
+  const byLevel={};
+  st.spells.forEach(s=>{(byLevel[s.level]=byLevel[s.level]||[]).push(s);});
+  const levels=Object.keys(byLevel).map(Number).sort((a,b)=>a-b);
+  const show=new Set(levels);
+  for(let l=0;l<=4;l++)show.add(l);
+  [...show].sort((a,b)=>a-b).forEach(l=>{
+    const spells=(byLevel[l]||[]).sort((a,b)=>a.name.localeCompare(b.name));
+    const h=document.createElement("h2");h.className="level";
+    h.innerHTML=`<span>${LEVELS[l]}</span><span class="count">${spells.length||""}</span>`;
+    list.appendChild(h);
+    if(!spells.length){
+      const e=document.createElement("p");e.className="empty";
+      e.textContent="Nothing here yet — use Add spell above.";
+      list.appendChild(e);return;
+    }
+    spells.forEach(sp=>list.appendChild(spellNode(sp)));
+  });
+  renderSlots();renderConc();
+}
+
+function spellNode(sp){
+  const el=document.createElement("div");el.className="spell";
+  const head=document.createElement("div");
+  head.className="spellhead";head.tabIndex=0;head.setAttribute("role","button");
+  head.setAttribute("aria-expanded","false");
+
+  const nb=document.createElement("div");nb.className="nameblock";
+  const bits=[sp.school,sp.time,sp.range].filter(Boolean).join(" · ");
+  nb.innerHTML=`<div class="sname">${esc(sp.name)}</div>
+    <div class="meta">${esc(bits)}${sp.conc==="yes"?' · <span class="tag">Conc.</span>':""}</div>`;
+  head.appendChild(nb);
+
+  const chips=document.createElement("div");chips.className="chips";
+  if(sp.atk==="yes"){
+    const c=btnChip(st.atk,`Roll attack for ${sp.name}`);
+    c.onclick=e=>{e.stopPropagation();rollAttack(sp);};chips.appendChild(c);
+  }else if(sp.save){
+    const c=btnChip(sp.save+" "+st.dc,"");c.className="chip dc";
+    c.onclick=e=>e.stopPropagation();chips.appendChild(c);
+  }
+  if(sp.dmg){
+    const c=btnChip(sp.dmg,`Roll damage for ${sp.name}`);
+    c.onclick=e=>{e.stopPropagation();rollDamage(sp,false);};chips.appendChild(c);
+  }
+  head.appendChild(chips);
+  el.appendChild(head);
+
+  const body=document.createElement("div");body.className="body";
+  body.appendChild(detailProps(sp));
+  if(sp.desc||sp.up)body.appendChild(divider());
+  if(sp.desc){
+    const d=document.createElement("p");d.textContent=sp.desc;body.appendChild(d);
+  }
+  if(sp.up){
+    const p=document.createElement("p");p.className="upcast";
+    const em=document.createElement("em");em.textContent="At higher levels.";
+    p.append(em," "+sp.up);body.appendChild(p);
+  }
+  if(sp.source){
+    body.appendChild(divider());
+    const s=document.createElement("p");s.className="source";
+    s.textContent="Source: "+sp.source;body.appendChild(s);
+  }
+
+  const rb=document.createElement("div");rb.className="rowbtns";
+  if(sp.level>0){
+    const cast=document.createElement("button");cast.className="btn solid mini";
+    cast.textContent="Cast (spend "+ordinalLevel(sp.level)+")";
+    cast.onclick=()=>{
+      if(st.slotUsed[sp.level]<st.slotMax[sp.level]){st.slotUsed[sp.level]++;}
+      if(sp.conc==="yes")st.conc=sp.name;
+      save();renderSlots();renderConc();
+    };
+    rb.appendChild(cast);
+  }else if(sp.conc==="yes"){
+    const cast=document.createElement("button");cast.className="btn solid mini";
+    cast.textContent="Start concentration";
+    cast.onclick=()=>{st.conc=sp.name;save();renderConc();};
+    rb.appendChild(cast);
+  }
+  if(sp.dmg&&sp.atk==="yes"){
+    const cd=document.createElement("button");cd.className="btn mini";cd.textContent="Crit damage";
+    cd.onclick=()=>rollDamage(sp,true);rb.appendChild(cd);
+  }
+  const ed=document.createElement("button");ed.className="btn mini";ed.textContent="Edit";
+  ed.style.marginLeft="auto";ed.onclick=()=>openEditor(sp);rb.appendChild(ed);
+  body.appendChild(rb);
+  el.appendChild(body);
+
+  const toggle=()=>{
+    const open=el.classList.toggle("open");
+    head.setAttribute("aria-expanded",open?"true":"false");
+  };
+  head.onclick=toggle;
+  head.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
+  return el;
+}
+function ordinalLevel(l){return l===0?"Cantrip":l+(["st","nd","rd"][l-1]||"th");}
+function divider(){
+  const img=document.createElement("img");
+  img.className="divider";img.src="assets/borders/divider-ember.svg";img.alt="";
+  return img;
+}
+/* Run-in property rows. Records are often sparse — a homebrew spell may
+   have no school or damage — so blank fields drop out rather than
+   printing an empty row. */
+function detailProps(sp){
+  const dl=document.createElement("dl");dl.className="props";
+  const rows=[
+    ["Level",ordinalLevel(sp.level)],
+    ["Casting Time",sp.time],
+    ["Range/Area",sp.range],
+    ["Components",sp.comp],
+    ["Duration",sp.dur],
+    ["School",sp.school],
+    ["Attack/Save",sp.atk==="yes"?"Spell attack":(sp.save?sp.save+" save":"")],
+    ["Damage/Effect",sp.dmg],
+  ];
+  for(const [label,value] of rows){
+    if(!value)continue;
+    const row=document.createElement("div");row.className="prop";
+    const dt=document.createElement("dt");dt.textContent=label;
+    const dd=document.createElement("dd");dd.textContent=value;
+    row.append(dt,dd);dl.appendChild(row);
+  }
+  return dl;
+}
+function btnChip(txt,label){
+  const b=document.createElement("button");b.className="chip";b.textContent=txt;
+  if(label)b.setAttribute("aria-label",label);
+  return b;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---------- editor ---------- */
+let editing=null;
+function openEditor(sp){
+  editing=sp||null;
+  $("cardtitle").textContent=sp?"Edit spell":"Add spell";
+  $("f_delete").style.display=sp?"":"none";
+  const v=sp||{name:"",level:0,school:"",time:"1 action",range:"",dur:"",comp:"",dmg:"",save:"",atk:"no",conc:"no",desc:"",up:""};
+  $("f_name").value=v.name;$("f_level").value=v.level;$("f_school").value=v.school;
+  $("f_time").value=v.time;$("f_range").value=v.range;$("f_dur").value=v.dur;
+  $("f_comp").value=v.comp;$("f_dmg").value=v.dmg;$("f_save").value=v.save;
+  $("f_atk").value=v.atk;$("f_conc").value=v.conc;$("f_desc").value=v.desc;$("f_up").value=v.up;
+  editSource=v.source||"";editKey=v.open5eKey||"";
+  resetLookup();
+  $("sheet").classList.add("on");
+  $("f_name").focus();
+}
+
+/* ---------- open5e lookup ---------- */
+let editSource="",editKey="",lookupAbort=null,lookupTimer=null;
+function resetLookup(){
+  $("o5e_q").value="";$("o5e_hits").innerHTML="";
+  status5e("");
+  if(lookupTimer){clearTimeout(lookupTimer);lookupTimer=null;}
+  if(lookupAbort){lookupAbort.abort();lookupAbort=null;}
+}
+function status5e(msg){
+  const el=$("o5e_status");el.textContent=msg;el.classList.toggle("on",!!msg);
+}
+function runLookup(){
+  const q=$("o5e_q").value.trim();
+  $("o5e_hits").innerHTML="";
+  if(!q){status5e("");return;}
+  if(lookupAbort)lookupAbort.abort();
+  lookupAbort=new AbortController();
+  status5e("Searching Open5e…");
+  Open5e.searchSpells(q,{limit:20},{signal:lookupAbort.signal})
+    .then(hits=>{
+      lookupAbort=null;
+      if(!hits.length){status5e(`No spell matching “${q}”.`);return;}
+      status5e(`${hits.length} match${hits.length===1?"":"es"} — pick one to fill the form.`);
+      const ul=$("o5e_hits");
+      hits.forEach(sp=>{
+        const li=document.createElement("li");
+        const b=document.createElement("button");
+        b.innerHTML=`${esc(sp.name)}<span class="sub">${esc(
+          [Open5e.levelLabel(sp),(sp.school&&sp.school.name)||"",Open5e.attribution(sp)]
+            .filter(Boolean).join(" · "))}</span>`;
+        b.onclick=()=>fillFrom(sp);
+        li.appendChild(b);ul.appendChild(li);
+      });
+    })
+    .catch(err=>{
+      if(err&&err.name==="AbortError")return;
+      lookupAbort=null;
+      status5e(err&&err.message?err.message:"Open5e lookup failed.");
+    });
+}
+function fillFrom(sp){
+  const v=Open5e.toSpellbook(sp);
+  $("f_name").value=v.name;$("f_level").value=v.level;$("f_school").value=v.school;
+  $("f_time").value=v.time;$("f_range").value=v.range;$("f_dur").value=v.dur;
+  $("f_comp").value=v.comp;$("f_dmg").value=v.dmg;$("f_save").value=v.save;
+  $("f_atk").value=v.atk;$("f_conc").value=v.conc;$("f_desc").value=v.desc;$("f_up").value=v.up;
+  editSource=v.source;editKey=v.open5eKey;
+  $("o5e_hits").innerHTML="";
+  status5e(v.source?`Filled from ${v.source}. Edit anything before saving.`:"Filled — edit anything before saving.");
+}
+$("o5e_q").addEventListener("input",()=>{
+  if(lookupTimer){clearTimeout(lookupTimer);lookupTimer=null;}
+  const q=$("o5e_q").value.trim();
+  if(q.length<2){
+    if(lookupAbort){lookupAbort.abort();lookupAbort=null;}
+    $("o5e_hits").innerHTML="";status5e("");
+    return;
+  }
+  lookupTimer=setTimeout(()=>{lookupTimer=null;runLookup();},250);
+});
+$("o5e_q").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    if(lookupTimer){clearTimeout(lookupTimer);lookupTimer=null;}
+    runLookup();
+  }else if(e.key==="ArrowDown"){
+    const first=$("o5e_hits").querySelector("button");
+    if(first){e.preventDefault();first.focus();}
+  }
+});
+$("addspell").onclick=()=>openEditor(null);
+$("f_cancel").onclick=()=>$("sheet").classList.remove("on");
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("on");};
+$("f_delete").onclick=()=>{
+  if(editing){st.spells=st.spells.filter(s=>s.id!==editing.id);save();render();}
+  $("sheet").classList.remove("on");
+};
+$("f_save_btn").onclick=()=>{
+  const name=$("f_name").value.trim();
+  if(!name){$("f_name").focus();return;}
+  const obj={
+    id:editing?editing.id:Date.now(),
+    name,level:+$("f_level").value,school:$("f_school").value.trim(),
+    time:$("f_time").value.trim(),range:$("f_range").value.trim(),
+    dur:$("f_dur").value.trim(),comp:$("f_comp").value.trim(),
+    dmg:$("f_dmg").value.trim(),save:$("f_save").value.trim().toUpperCase(),
+    atk:$("f_atk").value,conc:$("f_conc").value,
+    desc:$("f_desc").value.trim(),up:$("f_up").value.trim(),
+    source:editSource,open5eKey:editKey
+  };
+  if(editing){st.spells=st.spells.map(s=>s.id===editing.id?obj:s);}
+  else st.spells.push(obj);
+  save();render();$("sheet").classList.remove("on");
+};
+
+render();
+</script>
+</body>
+</html>

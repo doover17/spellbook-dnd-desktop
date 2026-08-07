@@ -395,7 +395,13 @@ function load(){
   try{const raw=localStorage.getItem(KEY);if(raw)return JSON.parse(raw);}catch(e){}
   return JSON.parse(JSON.stringify(seed));
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+/* A failed save must not be silent: the app would keep running normally while
+   writing nothing, and the loss would surface weeks later as vanished spells.
+   dataMsg is a hoisted declaration below, so calling it from here is safe. */
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(st));}
+  catch(e){dataMsg("Couldn’t save to storage — use Export below to back up your spellbook now.");}
+}
 
 const $=id=>document.getElementById(id);
 

@@ -11,7 +11,7 @@
 //     scheme would be an opaque origin and would need registerSchemesAsPrivileged
 //     to avoid breaking the lookup.
 
-const {app, BrowserWindow, Menu, shell} = require("electron");
+const {app, BrowserWindow, Menu, shell, nativeImage} = require("electron");
 const path = require("path");
 
 // --parchment from index.html, so the window doesn't flash white before paint.
@@ -68,6 +68,13 @@ function buildMenu(){
 }
 
 app.whenReady().then(() => {
+  // A packaged build takes its icon from the app bundle, but `npm start` runs
+  // unpackaged and would otherwise show the stock Electron logo in the dock.
+  if(process.platform === "darwin" && !app.isPackaged){
+    const icon = nativeImage.createFromPath(path.join(__dirname, "build", "icon.png"));
+    if(!icon.isEmpty()) app.dock.setIcon(icon);
+  }
+
   buildMenu();
   createWindow();
 

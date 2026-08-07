@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!--
+    Arcane frame: 9-slice border for CSS border-image.
+    Corners (100x100) carry the filigree; edge middles are straight double
+    lines so they stretch cleanly. Use as:
+      border: 40px solid transparent;
+      border-image: url("frame-arcane.svg") 100 / 40px stretch;
+  -->
+  <defs>
+    <g id="corner" fill="none" stroke="#6FA3C4" stroke-linecap="round">
+      <path stroke-width="5" d="M100 14 H48 L14 48 V100"/>
+      <path stroke-width="2" opacity=".85" d="M100 26 H53 L26 53 V100"/>
+      <path stroke-width="3" d="M70 14 C64 36 50 44 36 46 C24 48 18 56 22 64 C25 70 33 70 35 63 C37 57 31 54 27 57"/>
+      <path stroke-width="3" d="M14 70 C36 64 44 50 46 36 C48 24 56 18 64 22 C70 25 70 33 63 35 C57 37 54 31 57 27"/>
+      <circle cx="47" cy="47" r="4.5" fill="#6FA3C4" stroke="none"/>
+    </g>
+  </defs>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(300 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 300) scale(1 -1)"/>
+  <use href="#corner" transform="translate(300 300) scale(-1 -1)"/>
+  <g fill="none" stroke="#6FA3C4">
+    <path stroke-width="5" d="M100 14 H200 M100 286 H200 M14 100 V200 M286 100 V200"/>
+    <path stroke-width="2" opacity=".85" d="M100 26 H200 M100 274 H200 M26 100 V200 M274 100 V200"/>
+  </g>
+</svg>

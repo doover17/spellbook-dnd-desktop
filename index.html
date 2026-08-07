@@ -170,6 +170,8 @@ h2.level .count{font-size:12px;letter-spacing:.06em;color:var(--ink-soft);font-f
 .upcast em{font-style:italic;font-weight:700;color:var(--maroon)}
 .rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .mini{font-size:10px;padding:5px 9px}
+.datarow{display:flex;align-items:center;gap:8px;margin-top:18px}
+.datamsg{font-size:12.5px;color:var(--ink-soft);font-style:italic}
 
 /* ---------- empty ---------- */
 .empty{padding:16px 0;color:var(--ink-soft);font-style:italic;font-size:15px}
@@ -241,6 +243,23 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brass);outline-o
 @media(min-width:700px){
   .rtotal{font-size:52px;min-width:80px}
   .box{width:29px;height:29px}
+  /* On a phone the editor is a bottom sheet you thumb up from the edge. In a
+     desktop window that reads as a stray panel, so centre it as a modal. */
+  #sheet{align-items:center}
+  .card{border:4px double var(--maroon);padding-bottom:18px}
+}
+
+/* Mouse affordances. Keyed to pointer capability, not width: on touch :hover
+   sticks after a tap, which would leave rows looking permanently pressed.
+   These mirror the :active treatments above so the two agree. */
+@media(hover:hover){
+  .btn:hover{background:rgba(88,24,13,.08)}
+  .btn.solid:hover{background:#6B1E10}
+  .chip:hover:not(.dc){background:var(--maroon);color:var(--parchment)}
+  .spellhead:hover{background:rgba(88,24,13,.05)}
+  .box:hover{border-color:var(--maroon)}
+  .slotadj:hover{border-color:var(--maroon);color:var(--maroon)}
+  #readout .close:hover{color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -275,6 +294,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brass);outline-o
 </div></div>
 
 <main class="wrap" id="list"></main>
+
+<div class="wrap datarow">
+  <button class="btn mini" id="exportbtn">Export</button>
+  <button class="btn mini" id="importbtn">Import</button>
+  <input type="file" id="importfile" accept="application/json,.json" hidden>
+  <span class="datamsg" id="datamsg" role="status" aria-live="polite"></span>
+</div>
 
 <div id="readout" role="status" aria-live="polite"><div class="wrap">
   <div class="rtotal" id="rtotal">—</div>
@@ -700,6 +726,61 @@ $("f_save_btn").onclick=()=>{
   if(editing){st.spells=st.spells.map(s=>s.id===editing.id?obj:s);}
   else st.spells.push(obj);
   save();render();$("sheet").classList.remove("on");
+};
+
+/* ---------- export / import ----------
+   save() swallows every failure, including a full quota, so a spellbook can
+   only ever live in one browser profile with no way to get it out. These two
+   buttons are the backup path. Deliberately plain Blob + <input type=file>
+   rather than Electron's dialog API, so this keeps working when index.html is
+   opened straight from disk. */
+function dataMsg(t){const el=$("datamsg");el.textContent=t;
+  clearTimeout(dataMsg.t);dataMsg.t=setTimeout(()=>{el.textContent="";},4000);}
+
+$("exportbtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="spellbook-"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  dataMsg("Exported.");
+};
+
+/* Validate before committing. load() trusts whatever parses, and a blob missing
+   slotMax throws inside renderSlots() — which would leave the app unusable with
+   the bad data already written to storage. */
+function validState(v){
+  if(!v||typeof v!=="object"||Array.isArray(v))return false;
+  if(!Array.isArray(v.spells))return false;
+  if(!Array.isArray(v.slotMax)||!Array.isArray(v.slotUsed))return false;
+  if(v.slotMax.length<10||v.slotUsed.length<10)return false;
+  return v.spells.every(s=>s&&typeof s==="object"&&typeof s.name==="string");
+}
+
+/* The four header inputs take their value once at init (bindField above), so
+   replacing st wholesale leaves them showing the previous character. */
+function syncFields(){
+  $("charname").value=st.name;$("mod").value=st.mod;
+  $("atk").value=st.atk;$("dc").value=st.dc;
+}
+
+$("importbtn").onclick=()=>$("importfile").click();
+$("importfile").onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    let v;
+    try{v=JSON.parse(fr.result);}catch(err){dataMsg("Not valid JSON.");return;}
+    if(!validState(v)){dataMsg("Not a spellbook file.");return;}
+    if(!confirm("Replace your current spellbook with "+file.name+"? This cannot be undone."))return;
+    st=v;save();syncFields();render();  // render() already redraws slots and concentration
+    dataMsg("Imported "+v.spells.length+" spells.");
+  };
+  fr.onerror=()=>dataMsg("Could not read that file.");
+  fr.readAsText(file);
+  e.target.value="";  // so re-picking the same file fires change again
 };
 
 render();

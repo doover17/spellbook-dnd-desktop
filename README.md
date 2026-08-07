@@ -6,7 +6,31 @@ build step, no dependencies, no server. Two files: `index.html` (the app) and
 `localStorage` under the key `spellbook.v1`.
 
 It's built for use at the table on a phone: big tap targets, a parchment
-palette, and a roll readout pinned to the bottom of the screen.
+palette, and a roll readout pinned to the bottom of the screen. It also runs as
+a macOS desktop app — see below.
+
+## Run it as a desktop app
+
+```bash
+npm install     # once
+npm start       # opens the spellbook in its own window
+```
+
+To build a double-clickable app:
+
+```bash
+npm run dist    # writes an .app and a .dmg to dist/ (Apple silicon)
+```
+
+The build is unsigned, so macOS will refuse the first launch — right-click the
+app and choose **Open** once, and it will start normally from then on.
+
+Electron is only a window around the same `index.html`; the app itself stays
+dependency-free and opening the file in a browser keeps working exactly as
+before. One thing to know: browser storage and app storage are separate, so a
+spellbook built in the browser will not appear in the desktop app. Use the
+**Export** and **Import** buttons at the bottom of the page to move it across
+(and to keep a backup — that JSON file is the only copy outside the browser).
 
 ## Using it
 
@@ -77,6 +101,17 @@ saved until you press **Save spell**, so you can adjust anything first, and
 the source document is recorded and shown at the bottom of the expanded spell.
 
 Lookups need network access. Everything else in the app works offline.
+
+### Backing up and moving between machines
+
+**Export** at the bottom of the page downloads your whole spellbook — character
+stats, slots, and spells — as a dated `.json` file. **Import** reads one back,
+after asking for confirmation, and replaces everything currently in the app.
+
+Worth doing occasionally. Browser storage can be cleared by a privacy setting,
+a profile reset, or a "clear site data" click, and there is no other copy. An
+import that isn't a valid spellbook file is rejected without touching your
+current data.
 
 ## The Open5e client (`open5e.js`)
 

@@ -1,0 +1,34 @@
+{
+  "name": "spellbook-dnd-desktop",
+  "productName": "Spellbook",
+  "version": "1.0.0",
+  "description": "A D&D 5e spellbook tracker, in its own desktop window.",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.spellbook.dnd",
+    "productName": "Spellbook",
+    "files": [
+      "main.js",
+      "index.html",
+      "open5e.js",
+      "assets/**"
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "target": [
+        {"target": "dmg", "arch": ["arm64"]},
+        {"target": "zip", "arch": ["arm64"]}
+      ]
+    }
+  }
+}

@@ -71,9 +71,12 @@ a temp probe that drives the UI on load, then deleting it:
   and screenshot that instead of eyeballing pixels.
 - `rm` the probe when done; `.gitignore` covers `.test-*.html` as a backstop.
 
-**Check contrast** when touching colors — WCAG AA (4.5:1) is enforced throughout,
-and the ratios are recorded in comments beside each token. Compute with a short
-Python relative-luminance script rather than guessing.
+**Check contrast** when touching colors — WCAG AA (4.5:1) is enforced throughout.
+The recorded ratios live in `spell-card-v2.html` only, in comments beside each
+token; `index.html`'s `:root` block is bare values with no ratios, so there is
+nothing to read off and you must compute. Use a short Python relative-luminance
+script rather than guessing, and add the ratio as a comment if you touch a
+`spell-card-v2.html` token.
 
 ## Architecture
 
@@ -90,8 +93,11 @@ Python relative-luminance script rather than guessing.
 ### Two spell schemas, deliberately not unified
 
 - **App records** (`index.html`, `open5e.js`) are flat display strings:
-  `{id,name,level,school,time,range,dur,comp,dmg,save,atk,conc,desc,up,source}`.
-  Persisted to `localStorage` under `spellbook.v1` as one JSON blob.
+  `{id,name,level,school,time,range,dur,comp,dmg,save,atk,conc,desc,up,source,open5eKey}`
+  — `open5eKey` is written on save (`index.html:727`) and read back into the
+  editor, so it counts as part of the shape even though nothing renders it.
+  Persisted to `localStorage` under `spellbook.v1` as one JSON blob, alongside
+  the character fields `{name,mod,atk,dc,slotMax[10],slotUsed[10],conc}`.
 
   **localStorage is scoped to origin**, so the browser copy and the Electron
   copy are separate spellbooks — the desktop app does not inherit browser data,
@@ -170,5 +176,15 @@ Do not strip it.
 - **Sparse records are normal.** Homebrew spells routinely lack school, damage,
   or save; blank fields must drop out of the detail view rather than printing
   empty rows.
+- **Key hover styles to `@media(hover:hover)`, never to a width breakpoint.**
+  The app is still used on a phone, where `:hover` sticks after a tap and leaves
+  rows looking permanently pressed. Width says nothing about whether there is a
+  pointer. Layout changes that really are about width (the editor becoming a
+  centred modal rather than a bottom sheet) belong in `@media(min-width:700px)`
+  as before.
+- **`index.html` and `spell-card-v2.html` each define their own
+  `ordinalLevel()`.** That duplication is fine — they serve different record
+  shapes. Do not "fix" it by sharing one, which would mean adding a module the
+  app does not otherwise need.
 - Everything must keep working over `file://` with no network — no CDN links, no
   remote fonts, no fetch on load.

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A D&D 5e spellbook tracker for one player at the table on a phone. Four source
+A D&D 5e spellbook tracker for one player at the table on a phone. Three source
 files, no dependencies, no build step, no framework. Treat added complexity as a
 cost: this is a personal tool, not a spell database.
 
@@ -23,7 +23,7 @@ serves it as the site index.
 /opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell \
   --headless --disable-gpu --no-sandbox --hide-scrollbars \
   --screenshot=out.png --window-size=390,1400 \
-  file:///home/user/spellbook-dnd/index.html
+  file:///home/user/spellbook-dnd-desktop/index.html
 ```
 
 (That binary path is this environment's preinstalled Chromium; elsewhere use any
@@ -33,7 +33,7 @@ works without looking at it. `2>&1 | grep -i uncaught` catches JS errors.
 **Test interactive state** (expanded rows, roll readout, editor sheet) by writing
 a temp probe that drives the UI on load, then deleting it:
 
-- The probe **must** live inside the repo (`/home/user/spellbook-dnd/.test-*.html`)
+- The probe **must** live inside the repo (`/home/user/spellbook-dnd-desktop/.test-*.html`)
   because asset paths are relative.
 - Clone `index.html`, inject a `<script>` before `</body>` that clicks the
   elements you need, and for logic assertions append a `<pre>` of PASS/FAIL lines
@@ -46,13 +46,12 @@ Python relative-luminance script rather than guessing.
 
 ## Architecture
 
-### Three HTML entry points, different jobs
+### Two HTML entry points, different jobs
 
 | File | Role |
 |---|---|
 | `index.html` | The actual app. Self-contained: markup, CSS, and all logic in one file. |
 | `spell-card-v2.html` | Current spell-sheet template — reading layout. Where new template work goes. |
-| `spell-card.html` | **Frozen design reference.** Keeps the older architecture on purpose. Do not back-port to it. |
 
 `open5e.js` is the only external script `index.html` loads.
 
@@ -92,7 +91,10 @@ One `<template>` element cloned per spell, populated from a data array by
 
 ### Ornaments and fonts (`assets/`)
 
-- `frame-*.svg` are **9-slice images for CSS `border-image` with slice `100`** —
+Ornaments live in `assets/borders/`, webfonts in `assets/fonts/`; each has its own
+`README.md` recording provenance and licence.
+
+- `borders/frame-*.svg` are **9-slice images for CSS `border-image` with slice `100`** —
   corners hold the filigree and stay crisp, edges stretch to any size.
 - Every single-hue ornament is baked **twice**, once per colorway
   (`divider.svg` / `divider-ember.svg`). This is not redundancy: CSS masks are

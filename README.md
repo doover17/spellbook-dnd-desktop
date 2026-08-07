@@ -1,9 +1,10 @@
 # spellbook-dnd
 
 A spellbook tracker for D&D 5e casters. Open `index.html` in a browser — no
-build step, no dependencies, no server. Two files: `index.html` (the app) and
-`open5e.js` (the Open5e API client). Your data is saved in the browser's
-`localStorage` under the key `spellbook.v1`.
+build step, no dependencies, no server. The app is two files: `index.html`
+(markup, styles, and logic) and `open5e.js` (the Open5e API client); `main.js`
+is an optional Electron shell that runs the same app in a desktop window. Your
+data is saved in the browser's `localStorage` under the key `spellbook.v1`.
 
 It's built for use at the table on a phone: big tap targets, a parchment
 palette, and a roll readout pinned to the bottom of the screen. It also runs as

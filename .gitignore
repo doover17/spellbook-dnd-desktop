@@ -1,0 +1,5 @@
+node_modules/
+dist/
+
+# temp probes used to drive the UI during verification — never committed
+.test-*.html

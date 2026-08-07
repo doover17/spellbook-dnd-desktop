@@ -4,18 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A D&D 5e spellbook tracker for one player at the table on a phone. Three source
-files, no dependencies, no build step, no framework. Treat added complexity as a
-cost: this is a personal tool, not a spell database.
+A D&D 5e spellbook tracker for one player at the table, phone-first, now also
+run as a macOS desktop app. Treat added complexity as a cost: this is a personal
+tool, not a spell database.
+
+**The app itself still has no dependencies, no build step, and no framework.**
+`index.html`, `open5e.js`, and `assets/` are plain files that work when opened
+straight from disk. `main.js` and `package.json` are an Electron *shell* around
+them — the only thing in the repo with a toolchain. Keep that line intact: app
+logic must never `require()` anything or assume Electron is present, because
+opening `index.html` in a browser has to keep working.
+
+There is still no lint or test command, and no CI. Do not add one without asking.
 
 ## Commands
 
-There is no build, install, lint, or test command — and no package.json, CI, or
-test framework. Do not add one without asking.
-
-**Run it:** open `index.html` in a browser (`open index.html`, or a `file://`
+**Run it in a browser:** open `index.html` (`open index.html`, or a `file://`
 path). Any static host also works; the app sits at the repo root so GitHub Pages
 serves it as the site index.
+
+**Run it as a desktop app:** `npm install` once, then `npm start`.
+
+**Package it:** `npm run dist` builds an unsigned `.app` + dmg into `dist/`
+(arm64). Unsigned means Gatekeeper blocks the first launch — right-click → Open.
+
+The Electron window loads the page with `loadFile`, deliberately keeping it on
+`file://` rather than a localhost server or custom protocol. Two reasons, both
+load-bearing: asset paths are document-relative and keep resolving unchanged,
+and `fetch` from `file://` sends `Origin: null`, which the Open5e API accepts.
+A custom scheme would be an opaque origin and would break the spell lookup.
 
 **Verify a change** — headless Chromium screenshots are the only test harness:
 
@@ -30,6 +47,16 @@ serves it as the site index.
 Chromium.) Read the PNG back to check the result — do not claim a visual change
 works without looking at it. `2>&1 | grep -i uncaught` catches JS errors.
 
+Use `--window-size=820,1000` to check the desktop-window layout, and make the
+height exceed the full document (~1500) when you need to see the page bottom —
+the screenshot captures from the layout top, so scrolling the page does not move
+what gets captured.
+
+A macOS Electron app cannot be launched or packaged from a Linux container, so
+`npm start` and `npm run dist` are the user's to run. Headless Chromium over
+`file://` is a faithful proxy for everything except the window chrome, menu, and
+lifecycle, which can only be reviewed by reading `main.js`.
+
 **Test interactive state** (expanded rows, roll readout, editor sheet) by writing
 a temp probe that drives the UI on load, then deleting it:
 
@@ -38,7 +65,7 @@ a temp probe that drives the UI on load, then deleting it:
 - Clone `index.html`, inject a `<script>` before `</body>` that clicks the
   elements you need, and for logic assertions append a `<pre>` of PASS/FAIL lines
   and screenshot that instead of eyeballing pixels.
-- `rm` the probe when done; never commit it.
+- `rm` the probe when done; `.gitignore` covers `.test-*.html` as a backstop.
 
 **Check contrast** when touching colors — WCAG AA (4.5:1) is enforced throughout,
 and the ratios are recorded in comments beside each token. Compute with a short
@@ -46,12 +73,13 @@ Python relative-luminance script rather than guessing.
 
 ## Architecture
 
-### Two HTML entry points, different jobs
+### Entry points, different jobs
 
 | File | Role |
 |---|---|
 | `index.html` | The actual app. Self-contained: markup, CSS, and all logic in one file. |
-| `spell-card-v2.html` | Current spell-sheet template — reading layout. Where new template work goes. |
+| `main.js` | Electron shell — window, menu, macOS lifecycle. Holds no app logic and knows nothing about spells. |
+| `spell-card-v2.html` | Current spell-sheet template — reading layout. Where new template work goes. Not bundled into the app. |
 
 `open5e.js` is the only external script `index.html` loads.
 
@@ -59,7 +87,14 @@ Python relative-luminance script rather than guessing.
 
 - **App records** (`index.html`, `open5e.js`) are flat display strings:
   `{id,name,level,school,time,range,dur,comp,dmg,save,atk,conc,desc,up,source}`.
-  Persisted to `localStorage` under `spellbook.v1`.
+  Persisted to `localStorage` under `spellbook.v1` as one JSON blob.
+
+  **localStorage is scoped to origin**, so the browser copy and the Electron
+  copy are separate spellbooks — the desktop app does not inherit browser data,
+  by nature, not by bug. The Export/Import buttons are the bridge, and the only
+  backup path: `save()` swallows every error including a full quota. `load()`
+  still trusts whatever parses, but `validState()` gates the import path so a
+  malformed file cannot overwrite a good spellbook.
 - **Template records** (`spell-card-v2.html`) are structured mechanics:
   `casting`, `range`, `components`, `duration`, `save`, `attack`, `effect`,
   plus `source.ruleset`, with a formatter per field.

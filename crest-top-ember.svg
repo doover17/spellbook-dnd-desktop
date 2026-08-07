@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="72" viewBox="0 0 480 72">
-  <!-- Raised top crest, maroon/brass colorway for parchment cards. -->
-  <g fill="none" stroke-linecap="round">
-    <path stroke="#58180D" stroke-width="6" d="M4 58 H124 L160 22 H222 M258 22 H320 L356 58 H476"/>
-    <path stroke="#8A6D1F" stroke-width="2.5" d="M138 58 L168 36 H216 M264 36 H312 L342 58"/>
-    <path stroke="#58180D" stroke-width="3" d="M240 8 L254 22 L240 36 L226 22 Z"/>
-    <circle cx="240" cy="22" r="3.5" fill="#8A6D1F"/>
-  </g>
-</svg>
